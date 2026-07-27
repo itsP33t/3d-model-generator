@@ -48,7 +48,7 @@ function stepStates(phase: GeneratorPhase, hasRender: boolean): Record<StepId, S
 }
 
 const STATE_STYLE: Record<StepState, { variant: DiamondVariant; diamond: string; text: string }> = {
-  upcoming: { variant: "outline", diamond: "text-paper-4", text: "text-paper-4" },
+  upcoming: { variant: "outline", diamond: "text-paper-4", text: "text-paper-3" },
   current: { variant: "solid", diamond: "text-paper-1", text: "text-paper-1" },
   working: { variant: "spin", diamond: "text-paper-1", text: "text-paper-1" },
   done: { variant: "solid", diamond: "text-paper-3", text: "text-paper-3" },
@@ -65,7 +65,7 @@ function StepRail({ phase, hasRender }: { phase: GeneratorPhase; hasRender: bool
     >
       <div className="flex items-center gap-2.5 md:mb-16">
         <Diamond variant="solid" className="size-5 shrink-0 text-paper-1" />
-        <span className="font-medium text-paper-1 text-body leading-tight">Peter Imagine</span>
+        <span className="font-semibold text-paper-1 text-body leading-tight">Peter Imagine</span>
       </div>
 
       <ol className="flex items-center gap-6 md:flex-1 md:flex-col md:items-start md:gap-4">

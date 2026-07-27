@@ -11,6 +11,21 @@ const HEADINGS: Record<GeneratorPhase, { eyebrow: string; title: string }> = {
   error: { eyebrow: "ERROR", title: "That didn't work." },
 };
 
+/**
+ * Phases that share a stage identity must not remount the stage. `rendering`
+ * is the same stage as `idle` — the brief card must not tear down mid-submit,
+ * which would replay the entrance animation and recreate the beam already-active.
+ * Every other phase is its own stage, so the transition still animates.
+ */
+const STAGE_KEY: Record<GeneratorPhase, string> = {
+  idle: "brief",
+  rendering: "brief",
+  review: "review",
+  modeling: "modeling",
+  complete: "complete",
+  error: "error",
+};
+
 function AppShell({
   phase,
   hasRender,
@@ -34,7 +49,7 @@ function AppShell({
             <hr className="mt-8 border-line-subtle" />
           </header>
 
-          <div key={phase} className="phase-enter">
+          <div key={STAGE_KEY[phase]} className="phase-enter">
             {children}
           </div>
         </div>
