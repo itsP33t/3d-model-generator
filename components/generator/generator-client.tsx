@@ -22,6 +22,8 @@ const initialState: GeneratorState = {
   renderDataUri: null,
   modelUrl: null,
   errorMessage: null,
+  saveState: "idle",
+  projectId: null,
 };
 
 function reducer(state: GeneratorState, action: GeneratorAction): GeneratorState {
@@ -70,6 +72,12 @@ function reducer(state: GeneratorState, action: GeneratorAction): GeneratorState
       return { ...state, phase: "error", errorMessage: action.payload.message };
     case "RETURN_TO_REVIEW":
       return { ...state, phase: "review" };
+    case "SAVE_START":
+      return { ...state, saveState: "saving" };
+    case "SAVE_SUCCESS":
+      return { ...state, saveState: "saved", projectId: action.payload.projectId };
+    case "SAVE_FAILURE":
+      return { ...state, saveState: "save_error" };
     case "RESET":
       return { ...initialState };
     default:
@@ -77,8 +85,19 @@ function reducer(state: GeneratorState, action: GeneratorAction): GeneratorState
   }
 }
 
-export default function Page() {
-  const [state, dispatch] = useReducer(reducer, initialState);
+function GeneratorClient({
+  initialPrompt = "",
+  updateProjectId,
+}: {
+  initialPrompt?: string;
+  updateProjectId?: string;
+}) {
+  const [state, dispatch] = useReducer(reducer, {
+    ...initialState,
+    prompt: initialPrompt,
+    saveState: "idle",
+    projectId: null,
+  });
 
   async function handleGenerateRender() {
     dispatch({ type: "START_RENDER" });
@@ -136,3 +155,5 @@ export default function Page() {
     </AppShell>
   );
 }
+
+export { GeneratorClient };
