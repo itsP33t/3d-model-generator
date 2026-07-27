@@ -249,3 +249,16 @@
     animation-name: phase-fade;
   }
 }
+
+/* Dashboard card entrance — same 180ms language, staggered by inline delay. */
+.stagger-enter {
+  animation: phase-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-enter {
+    animation-name: phase-fade;
+    animation-delay: 0ms;
+  }
+}
