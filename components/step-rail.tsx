@@ -1,5 +1,6 @@
 import { Diamond, type DiamondGlyph, type DiamondVariant } from "@/components/diamond";
 import { RailFrame } from "@/components/rail/rail-frame";
+import { LeaveGuard } from "@/components/rail/leave-guard";
 import type { GeneratorPhase } from "@/types/generator";
 
 /**
@@ -63,7 +64,7 @@ function StepRail({ phase, hasRender }: { phase: GeneratorPhase; hasRender: bool
   const states = stepStates(phase, hasRender);
 
   return (
-    <RailFrame>
+    <RailFrame back={<LeaveGuard phase={phase} />}>
       <ol
         aria-label="Progress"
         className="flex items-center gap-6 md:flex-1 md:flex-col md:items-start md:gap-4"
