@@ -408,7 +408,9 @@ Reads `prefers-reduced-motion` and forces `active={false}` when set. No other pr
 
 **Never** on: buttons at rest, cards at rest, the rail, or input focus.
 
-The `flash` mechanic, concretely: `ModelPanel` holds local `beamActive` state initialised to `true`, and an effect sets it to `false` after 2000ms (matching `flash`'s `duration={2}`). The library's `onDeactivate` callback then fires once the fade-out completes and the wrapper unmounts the beam entirely, so nothing animates on an idle finished model. Remounting the panel is the only way to see it again — which is correct, since it marks the arrival.
+The `flash` mechanic, concretely: `ModelPanel` holds local `beamActive` state initialised to `true`, and an effect sets it to `false` after 2000ms (matching `flash`'s `duration={2}`). The library fades the beam out and stops animating. Remounting the panel is the only way to see it again — which is correct, since it marks the arrival.
+
+**Amended 2026-07-27, during planning.** This section first specified unmounting the beam via the library's `onDeactivate` callback. That is wrong: removing the `Beam` wrapper changes the tree position of `ModelViewer`, so React unmounts and remounts it, re-downloading and re-initialising the `.glb` two seconds after it appeared. The wrapper therefore stays mounted for the panel's whole life and only `active` toggles. Visually identical, and the model is not reloaded.
 
 ### 7.2 Everything else
 
