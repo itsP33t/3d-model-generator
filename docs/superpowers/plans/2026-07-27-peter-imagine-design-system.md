@@ -42,6 +42,14 @@ npm run lint              # no new violations
 npm run check:design      # design-rule guard (exists from Task 4)
 ```
 
+**Known lint baseline.** `npm run lint` fails at the start of this work with exactly one pre-existing error:
+
+```
+components/prompt-form.tsx:47  react-hooks/set-state-in-effect
+```
+
+`useEffect(() => setPendingImage(null), [inputMode])` — React 19's rule against synchronous `setState` in an effect body. Treat **one** error as the passing baseline for Tasks 2–9. It must not grow, and it disappears in Task 10 when `prompt-form.tsx` is deleted. From Task 10 onward, `npm run lint` must be **completely clean** — Task 10 replaces this pattern rather than porting it (see Task 10's note on `UploadSection`).
+
 **`npm run build` is not a verification step.** It emits ~2142 pre-existing Turbopack errors originating inside Next.js internals, unrelated to this code. Use `tsc --noEmit` instead.
 
 Tasks that change rendered output also carry a **visual check**: run `npm run dev`, open `http://localhost:3000`, and confirm the stated appearance. Where a task cannot be verified any other way, the visual check *is* the test and the expected result is written out explicitly.
@@ -1340,6 +1348,8 @@ function BriefPanel(props: {
 
 `BriefPanel`'s props are identical to the current `PromptForm`'s, so the call site in `page.tsx` changes by name only.
 
+`UploadSection` is a file-local component in `brief-panel.tsx`, not exported. It exists to hold the pending image where unmounting resets it — see the doc comment on it.
+
 - [ ] **Step 1: Rewrite `config/presets.ts`**
 
 ```ts
@@ -1481,7 +1491,7 @@ The dropzone gains `role="button"`, `tabIndex`, and Enter/Space handling — the
 ```tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Beam } from "@/components/beam";
 import { Diamond } from "@/components/diamond";
 import { ImageDrop, type PendingImage } from "@/components/image-drop";
@@ -1497,6 +1507,32 @@ const MODES: { id: InputMode; label: string }[] = [
   { id: "prompt", label: "Write" },
   { id: "image", label: "Upload" },
 ];
+
+/**
+ * Owns the pending image so that switching input mode unmounts it and the
+ * selection resets for free. The old PromptForm instead held this state in the
+ * parent and cleared it with `useEffect(() => setPendingImage(null), [inputMode])`,
+ * which React 19's react-hooks/set-state-in-effect rule rejects. Unmounting is
+ * both the lint-clean and the simpler answer — there is no effect at all.
+ */
+function UploadSection({
+  isLoading,
+  onImageUpload,
+}: {
+  isLoading: boolean;
+  onImageUpload: (base64: string, mimeType: string) => void;
+}) {
+  const [pendingImage, setPendingImage] = useState<PendingImage | null>(null);
+
+  return (
+    <>
+      <ImageDrop value={pendingImage} onChange={setPendingImage} disabled={isLoading} />
+      <Button size="lg" className="self-start" onClick={() => pendingImage && onImageUpload(pendingImage.base64, pendingImage.mimeType)} disabled={pendingImage === null || isLoading}>
+        Build the model
+      </Button>
+    </>
+  );
+}
 
 function BriefPanel({
   prompt,
@@ -1521,12 +1557,7 @@ function BriefPanel({
   onInputModeChange: (mode: InputMode) => void;
   onImageUpload: (base64: string, mimeType: string) => void;
 }) {
-  const [pendingImage, setPendingImage] = useState<PendingImage | null>(null);
   const [warnings, setWarnings] = useState<string[] | null>(null);
-
-  useEffect(() => {
-    setPendingImage(null);
-  }, [inputMode]);
 
   function handleSubmit() {
     const found = scanPrompt(prompt);
@@ -1595,12 +1626,7 @@ function BriefPanel({
               </Button>
             </>
           ) : (
-            <>
-              <ImageDrop value={pendingImage} onChange={setPendingImage} disabled={isLoading} />
-              <Button size="lg" className="self-start" onClick={() => pendingImage && onImageUpload(pendingImage.base64, pendingImage.mimeType)} disabled={pendingImage === null || isLoading}>
-                Build the model
-              </Button>
-            </>
+            <UploadSection isLoading={isLoading} onImageUpload={onImageUpload} />
           )}
         </div>
       </Beam>
@@ -1657,7 +1683,9 @@ git rm components/prompt-form.tsx
 npx tsc --noEmit && npm run lint && npm run check:design
 ```
 
-Expected: all clean. If `check:design` reports a `rounded-full` in `prompt-form.tsx`, the delete did not take effect.
+Expected: all clean. **`npm run lint` must now report zero errors** — this is the task where the pre-existing `react-hooks/set-state-in-effect` baseline goes away, because `prompt-form.tsx` is deleted and `UploadSection` replaces the effect with an unmount. If lint still reports that rule against `brief-panel.tsx`, the `UploadSection` extraction was not done as specified.
+
+If `check:design` reports a `rounded-full` in `prompt-form.tsx`, the delete did not take effect.
 
 - [ ] **Step 8: Visual check**
 
