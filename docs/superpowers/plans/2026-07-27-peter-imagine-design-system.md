@@ -1178,7 +1178,7 @@ function StepRail({ phase, hasRender }: { phase: GeneratorPhase; hasRender: bool
     >
       <div className="flex items-center gap-2.5 md:mb-16">
         <Diamond variant="solid" className="size-5 shrink-0 text-paper-1" />
-        <span className="font-medium text-paper-1 text-body leading-tight">Peter Imagine</span>
+        <span className="font-semibold text-paper-1 text-body leading-tight">Peter Imagine</span>
       </div>
 
       <ol className="flex items-center gap-6 md:flex-1 md:flex-col md:items-start md:gap-4">
@@ -2005,12 +2005,12 @@ function ErrorPanel({
 }) {
   return (
     <div className="flex flex-col gap-8">
-      <div className="rounded-lg border-destructive/30 bg-ink-1 p-8 border">
+      <div className="rounded-lg border-destructive/30 bg-ink-1 p-8 border shadow-card">
         <p className="mb-3 font-mono text-label text-destructive uppercase">Failed</p>
         <p className="text-paper-2 text-body-sm break-words">{message ?? "No further detail was reported."}</p>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {canReturnToReview && (
           <Button size="lg" variant="outline" onClick={onReturnToReview}>
             Back to review
