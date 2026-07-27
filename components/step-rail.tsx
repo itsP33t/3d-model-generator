@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Diamond, type DiamondGlyph, type DiamondVariant } from "@/components/diamond";
+import { RailFrame } from "@/components/rail/rail-frame";
 import type { GeneratorPhase } from "@/types/generator";
 
 /**
@@ -63,16 +63,11 @@ function StepRail({ phase, hasRender }: { phase: GeneratorPhase; hasRender: bool
   const states = stepStates(phase, hasRender);
 
   return (
-    <nav
-      aria-label="Progress"
-      className="flex shrink-0 gap-8 border-line-subtle bg-ink-0 border-b px-8 py-6 md:h-screen md:sticky md:top-0 md:w-60 md:flex-col md:justify-between md:gap-0 md:border-r md:border-b-0 md:px-8 md:py-8"
-    >
-      <div className="flex items-center gap-2.5 md:mb-16">
-        <Diamond variant="solid" className="size-5 shrink-0 text-paper-1" />
-        <span className="font-semibold text-paper-1 text-body leading-tight">Peter Imagine</span>
-      </div>
-
-      <ol className="flex items-center gap-6 md:flex-1 md:flex-col md:items-start md:gap-4">
+    <RailFrame>
+      <ol
+        aria-label="Progress"
+        className="flex items-center gap-6 md:flex-1 md:flex-col md:items-start md:gap-4"
+      >
         {STEPS.map((step) => {
           const style = STATE_STYLE[states[step.id]];
           return (
@@ -83,13 +78,7 @@ function StepRail({ phase, hasRender }: { phase: GeneratorPhase; hasRender: bool
           );
         })}
       </ol>
-
-      <p className="hidden font-mono text-label text-paper-3 uppercase md:block">
-        <Link href="https://peterkoukal.com" className="transition-colors hover:text-paper-1">
-          Petr Koukal
-        </Link>
-      </p>
-    </nav>
+    </RailFrame>
   );
 }
 
