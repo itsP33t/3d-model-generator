@@ -970,7 +970,7 @@ All variants pin `theme="dark"`, `colorVariant="colorful"`, `strength={0.65}` �
 ```tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { BorderBeam } from "border-beam";
 
 type BeamVariant = "line" | "pulse" | "flash";
@@ -992,18 +992,28 @@ const VARIANTS: Record<BeamVariant, { size: "line" | "pulse-inner" | "md"; durat
   flash: { size: "md", duration: 2 },
 };
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return false;
+}
+
 function usePrefersReducedMotion() {
-  const [prefers, setPrefers] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefers(query.matches);
-    const onChange = (event: MediaQueryListEvent) => setPrefers(event.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-
-  return prefers;
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
 }
 
 function Beam({
@@ -1039,7 +1049,9 @@ export { Beam };
 export type { BeamVariant };
 ```
 
-`usePrefersReducedMotion` initialises to `false` and reads the query in an effect rather than during render — reading `matchMedia` during render would throw on the server.
+`usePrefersReducedMotion` uses `useSyncExternalStore`, which is the React-canonical way to subscribe to a browser media query under SSR. `getReducedMotionServerSnapshot` returns `false` without touching `window`, so the server render and first hydration pass cannot throw. The three store functions are declared at **module scope** deliberately — inline definitions would be new references every render and cause resubscribe churn. `getSnapshot` returns a boolean primitive, so `Object.is` comparison is stable and there is no re-render loop.
+
+**Amended 2026-07-27, during implementation.** This hook was first specified as `useState(false)` plus a `useEffect` calling `setPrefers(query.matches)`. That trips `react-hooks/set-state-in-effect` under `eslint-plugin-react-hooks@7.0.1` — the same rule that produces this repo's one pre-existing lint error — so it collided with the constraint that lint must not grow. `useSyncExternalStore` satisfies both, and additionally checks store consistency synchronously before paint, so reduced-motion users cannot get a one-frame flash of an active beam.
 
 - [ ] **Step 2: Verify**
 
