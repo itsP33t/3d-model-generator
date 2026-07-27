@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducer } from "react";
+import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { GenerationStatus } from "@/components/generation-status";
 import { ModelResult } from "@/components/model-result";
@@ -9,7 +10,6 @@ import { RenderPreview } from "@/components/render-preview";
 import { generateModelAction } from "@/app/actions/generate-model";
 import { generateRenderAction } from "@/app/actions/generate-render";
 import type { GeneratorAction, GeneratorState } from "@/types/generator";
-import Link from "next/link";
 
 const initialState: GeneratorState = {
   phase: "idle",
@@ -125,7 +125,7 @@ export default function Page() {
   const reviewTitle = state.inputMode === "image" ? "Review Image" : "Review Render";
 
   return (
-    <main className="flex justify-center items-center p-6 min-h-screen">
+    <AppShell phase={state.phase} hasRender={state.renderDataUri !== null}>
       {(state.phase === "idle" || state.phase === "rendering") && <PromptForm prompt={state.prompt} feedbackText={state.feedbackText} showFeedback={state.showFeedback} isLoading={state.phase === "rendering"} inputMode={state.inputMode} onPromptChange={(prompt) => dispatch({ type: "SET_PROMPT", payload: { prompt } })} onFeedbackChange={(feedbackText) => dispatch({ type: "SET_FEEDBACK", payload: { feedbackText } })} onSubmit={handleGenerateRender} onInputModeChange={(inputMode) => dispatch({ type: "SET_INPUT_MODE", payload: { inputMode } })} onImageUpload={handleImageUpload} />}
 
       {state.phase === "review" && state.renderDataUri && <RenderPreview renderDataUri={state.renderDataUri} title={reviewTitle} onAccept={handleAcceptRender} onDeny={handleDenyRender} onDownload={handleDownloadRender} />}
@@ -135,9 +135,8 @@ export default function Page() {
       {state.phase === "complete" && state.modelUrl && state.renderDataUri && <ModelResult modelUrl={state.modelUrl} renderDataUri={state.renderDataUri} onReset={() => dispatch({ type: "RESET" })} />}
 
       {state.phase === "error" && (
-        <div className="flex flex-col items-center gap-4 bg-destructive/5 mx-auto p-6 border border-destructive/30 rounded-lg w-full max-w-lg">
-          <p className="font-medium text-destructive text-sm">Something went wrong</p>
-          <p className="text-muted-foreground text-xs text-center">{state.errorMessage}</p>
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-paper-2 text-body">{state.errorMessage}</p>
           <div className="flex gap-2">
             {state.renderDataUri && (
               <Button variant="outline" onClick={() => dispatch({ type: "RETURN_TO_REVIEW" })}>
@@ -145,14 +144,11 @@ export default function Page() {
               </Button>
             )}
             <Button variant="outline" onClick={() => dispatch({ type: "RESET" })}>
-              Start over
+              Start again
             </Button>
           </div>
         </div>
       )}
-      <p className="bottom-4 fixed text-muted-foreground text-xs">
-        Created by <Link href={"https://peterkoukal.com"}>Petr Koukal</Link>
-      </p>
-    </main>
+    </AppShell>
   );
 }
