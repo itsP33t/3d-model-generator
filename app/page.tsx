@@ -3,10 +3,10 @@
 import { useReducer } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { GenerationStatus } from "@/components/generation-status";
 import { ModelResult } from "@/components/model-result";
 import { BriefPanel } from "@/components/panels/brief-panel";
-import { RenderPreview } from "@/components/render-preview";
+import { BuildPanel } from "@/components/panels/build-panel";
+import { ReviewPanel } from "@/components/panels/review-panel";
 import { generateModelAction } from "@/app/actions/generate-model";
 import { generateRenderAction } from "@/app/actions/generate-render";
 import type { GeneratorAction, GeneratorState } from "@/types/generator";
@@ -122,15 +122,13 @@ export default function Page() {
     a.click();
   }
 
-  const reviewTitle = state.inputMode === "image" ? "Review Image" : "Review Render";
-
   return (
     <AppShell phase={state.phase} hasRender={state.renderDataUri !== null}>
       {(state.phase === "idle" || state.phase === "rendering") && <BriefPanel prompt={state.prompt} feedbackText={state.feedbackText} showFeedback={state.showFeedback} isLoading={state.phase === "rendering"} inputMode={state.inputMode} onPromptChange={(prompt) => dispatch({ type: "SET_PROMPT", payload: { prompt } })} onFeedbackChange={(feedbackText) => dispatch({ type: "SET_FEEDBACK", payload: { feedbackText } })} onSubmit={handleGenerateRender} onInputModeChange={(inputMode) => dispatch({ type: "SET_INPUT_MODE", payload: { inputMode } })} onImageUpload={handleImageUpload} />}
 
-      {state.phase === "review" && state.renderDataUri && <RenderPreview renderDataUri={state.renderDataUri} title={reviewTitle} onAccept={handleAcceptRender} onDeny={handleDenyRender} onDownload={handleDownloadRender} />}
+      {state.phase === "review" && state.renderDataUri && <ReviewPanel renderDataUri={state.renderDataUri} onAccept={handleAcceptRender} onDeny={handleDenyRender} onDownload={handleDownloadRender} />}
 
-      {state.phase === "modeling" && <GenerationStatus message="Generating 3D model…" />}
+      {state.phase === "modeling" && <BuildPanel />}
 
       {state.phase === "complete" && state.modelUrl && state.renderDataUri && <ModelResult modelUrl={state.modelUrl} renderDataUri={state.renderDataUri} onReset={() => dispatch({ type: "RESET" })} />}
 
