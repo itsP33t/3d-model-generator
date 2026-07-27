@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Link2, Link2Off, Pencil, Trash2 } from "lucide-react";
 import { deleteProjectAction } from "@/app/actions/projects";
+import { setShareEnabledAction } from "@/app/actions/share";
 import { RenameDialog } from "@/components/dashboard/rename-dialog";
 import { Diamond } from "@/components/diamond";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,14 @@ function ProjectCard({ project, index }: { project: ProjectCardData; index: numb
             <Pencil />
           </Button>
         </RenameDialog>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={project.shareEnabled ? "Disable sharing" : "Enable sharing"}
+          onClick={() => void setShareEnabledAction(project.id, !project.shareEnabled)}
+        >
+          {project.shareEnabled ? <Link2Off /> : <Link2 />}
+        </Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button size="icon-sm" variant="ghost" aria-label="Delete">
