@@ -1,9 +1,11 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
-import { hashSharePassword } from "@/lib/share-password";
+import { hashSharePassword, verifySharePassword } from "@/lib/share-password";
+import { shareCookieName, shareCookieValue } from "@/lib/share-cookie";
 import { generateShareToken } from "@/lib/share-token";
 import type { ActionResult } from "@/app/actions/projects";
 
@@ -48,4 +50,21 @@ export async function regenerateShareTokenAction(projectId: string): Promise<Sha
   });
   revalidatePath(`/projects/${projectId}`);
   return { ok: true, token: updated.token };
+}
+
+/** Public gate — deliberately NO session check. */
+export async function unlockShareAction(token: string, password: string): Promise<{ ok: boolean }> {
+  const share = await prisma.share.findUnique({ where: { token } });
+  if (!share?.enabled || !share.passwordHash) return { ok: false };
+  if (!verifySharePassword(password, share.passwordHash)) return { ok: false };
+
+  const jar = await cookies();
+  jar.set(shareCookieName(token), shareCookieValue(token, share.passwordHash, process.env.BETTER_AUTH_SECRET!), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 7,
+    path: "/",
+  });
+  return { ok: true };
 }
