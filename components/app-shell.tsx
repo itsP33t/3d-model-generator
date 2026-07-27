@@ -8,7 +8,8 @@ const HEADINGS: Record<GeneratorPhase, { eyebrow: string; title: string }> = {
   rendering: { eyebrow: "01 BRIEF", title: "Write the brief" },
   review: { eyebrow: "02 REVIEW", title: "Does this look right?" },
   modeling: { eyebrow: "03 MODEL", title: "Building the model" },
-  complete: { eyebrow: "03 MODEL", title: "Your model" },
+  // Only reached when saving failed — the happy path leaves for the project page.
+  complete: { eyebrow: "03 MODEL", title: "Your model isn't saved" },
   error: { eyebrow: "ERROR", title: "That didn't work." },
 };
 

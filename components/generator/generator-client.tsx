@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducer } from "react";
+import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { ModelPanel } from "@/components/panels/model-panel";
 import { ErrorPanel } from "@/components/panels/error-panel";
@@ -24,7 +25,6 @@ const initialState: GeneratorState = {
   modelUrl: null,
   errorMessage: null,
   saveState: "idle",
-  projectId: null,
 };
 
 function reducer(state: GeneratorState, action: GeneratorAction): GeneratorState {
@@ -75,8 +75,6 @@ function reducer(state: GeneratorState, action: GeneratorAction): GeneratorState
       return { ...state, phase: "review" };
     case "SAVE_START":
       return { ...state, saveState: "saving" };
-    case "SAVE_SUCCESS":
-      return { ...state, saveState: "saved", projectId: action.payload.projectId };
     case "SAVE_FAILURE":
       return { ...state, saveState: "save_error" };
     case "RESET":
@@ -93,11 +91,11 @@ function GeneratorClient({
   initialPrompt?: string;
   updateProjectId?: string;
 }) {
+  const router = useRouter();
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
     prompt: initialPrompt,
     saveState: "idle",
-    projectId: null,
   });
 
   async function handleGenerateRender() {
@@ -115,7 +113,16 @@ function GeneratorClient({
     dispatch({ type: "RENDER_SUCCESS", payload: { base64, mimeType } });
   }
 
-  async function handleSaveProject(modelUrl: string) {
+  /**
+   * The build stage runs straight through to the project page — there is no
+   * resting "here is your model" screen to click past. The generator stays on
+   * `modeling` for the whole of generate-then-save, so the rail keeps showing
+   * 03 MODEL as working until the route actually changes.
+   *
+   * Only a failed save falls back to `complete`, so a finished model is never
+   * thrown away because a database write went wrong.
+   */
+  async function saveAndOpen(modelUrl: string) {
     dispatch({ type: "SAVE_START" });
     const result = await saveProjectAction({
       prompt: state.prompt,
@@ -125,21 +132,23 @@ function GeneratorClient({
       updateProjectId,
     });
     if (result.ok) {
-      dispatch({ type: "SAVE_SUCCESS", payload: { projectId: result.projectId } });
-    } else {
-      dispatch({ type: "SAVE_FAILURE" });
+      router.push(`/projects/${result.projectId}`);
+      return;
     }
+    dispatch({ type: "MODEL_SUCCESS", payload: { url: modelUrl } });
+    dispatch({ type: "SAVE_FAILURE" });
   }
 
   async function handleGenerateModel() {
     dispatch({ type: "START_MODEL" });
+    let url: string;
     try {
-      const { url } = await generateModelAction(state.renderDataUri!);
-      dispatch({ type: "MODEL_SUCCESS", payload: { url } });
-      void handleSaveProject(url);
+      ({ url } = await generateModelAction(state.renderDataUri!));
     } catch (err) {
       dispatch({ type: "MODEL_FAILURE", payload: { message: String(err) } });
+      return;
     }
+    await saveAndOpen(url);
   }
 
   function handleAcceptRender() {
@@ -172,8 +181,7 @@ function GeneratorClient({
           modelUrl={state.modelUrl}
           renderDataUri={state.renderDataUri}
           saveState={state.saveState}
-          projectId={state.projectId}
-          onRetrySave={() => void handleSaveProject(state.modelUrl!)}
+          onRetrySave={() => void saveAndOpen(state.modelUrl!)}
           onReset={() => dispatch({ type: "RESET" })}
         />
       )}
