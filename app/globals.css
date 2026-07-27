@@ -315,3 +315,29 @@
   text-align: left;
 }
 .markdown-body th { color: var(--paper-1); }
+
+/* Landing hero — pixel-stepped rotation keeps the 3D turn on the 4px grid. */
+@keyframes hero-gem-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hero-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.hero-gem-turn {
+  animation: hero-gem-turn 2.4s steps(8) infinite;
+}
+
+.hero-caret {
+  animation: hero-caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-gem-turn,
+  .hero-caret {
+    animation: none;
+  }
+}
