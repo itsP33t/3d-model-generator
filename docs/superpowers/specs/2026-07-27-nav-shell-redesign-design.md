@@ -49,9 +49,38 @@ It owns the wordmark, the credit link, and every responsive/sticky class current
 | Item | href | glyph | visible to |
 |---|---|---|---|
 | `PROJECTS` | `/dashboard` | `diamond` | everyone |
-| `PEOPLE` | `/people` | `frame` | admins only |
+| `PEOPLE` | `/people` | `pair` (new) | admins only |
 
 Active is `pathname === href || pathname.startsWith(href + "/")`, so `/projects/[id]` keeps `PROJECTS` lit.
+
+### New glyph: `pair`
+
+`components/diamond.tsx` gains a fourth glyph rather than borrowing `frame` from `02 REVIEW`. The file's own rule is that each rail entry owns one silhouette; nav mode and step mode never render together, but reuse would still make the language ambiguous.
+
+```
+solid            outline
+. X . X .        . X . X .
+X . X . X        X . . . X
+. X . X .        . . . . .
+```
+
+Two rings sharing a centre pixel — the only glyph in the set with two lobes, and chain-continuous along the diagonal the way `diamond` is.
+
+```ts
+pair: [
+  { x: 4,  y: 4,  sparse: true  },
+  { x: 12, y: 4,  sparse: true  },
+  { x: 0,  y: 8,  sparse: true  },
+  { x: 8,  y: 8,  sparse: false },
+  { x: 16, y: 8,  sparse: true  },
+  { x: 4,  y: 12, sparse: false },
+  { x: 12, y: 12, sparse: false },
+]
+```
+
+The outline subset was checked against the existing three: it is not `frame`'s corner set (those sit at the extremes, `pair`'s are inset by one cell) and not a subset of `gem`'s outline (which has no pixels on row 4). `pair` spans rows 4–12 rather than the full 0–16, so it renders visibly shorter than `diamond` beside it in the nav — intended, since it reads as a pair rather than as an object.
+
+`DiamondGlyph` widens to `"diamond" | "frame" | "gem" | "pair"`. Nothing else in the file changes; `CHASE_SECONDS` normalisation already handles any pixel count.
 
 **`components/step-rail.tsx`** — keeps `STEPS`, `stepStates()`, and `STATE_STYLE` exactly as they are. Only its return statement changes: the `<ol>` becomes `RailFrame`'s children and `<LeaveGuard>` fills the `back` slot. It gains a `phase` pass-through to `LeaveGuard` (it already receives `phase`).
 
