@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { Diamond } from "@/components/diamond";
 import { Button } from "@/components/ui/button";
+import { StageHeader } from "@/components/stage-header";
 import { ProjectCard, type ProjectCardData } from "@/components/dashboard/project-card";
-import { PeopleSection } from "@/components/dashboard/people-section";
 
 export const metadata = { title: "Dashboard — Peter Imagine" };
 
@@ -14,8 +13,7 @@ function formatDate(d: Date): string {
 }
 
 export default async function DashboardPage() {
-  const session = await requireSession();
-  const isAdmin = session.user.role === "admin";
+  await requireSession();
 
   const projects = await prisma.project.findMany({
     orderBy: { createdAt: "desc" },
@@ -31,18 +29,8 @@ export default async function DashboardPage() {
   }));
 
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-6 py-10 md:px-12 md:py-16">
-      <header className="mb-10 flex items-center gap-4">
-        <Diamond variant="solid" glyph="diamond" className="size-6 text-paper-1" />
-        <h1 className="font-display text-display-lg text-paper-1">Peter imagine</h1>
-        <Button size="lg" className="ml-auto" asChild>
-          <Link href="/new">
-            <Plus />
-            New
-          </Link>
-        </Button>
-      </header>
-      <hr className="mb-10 border-line-subtle" />
+    <>
+      <StageHeader eyebrow={`Projects · ${cards.length}`} title="Everything you've made" />
 
       {cards.length === 0 ? (
         <div className="phase-enter flex flex-col items-center gap-6 py-24 text-center">
@@ -62,8 +50,6 @@ export default async function DashboardPage() {
           ))}
         </div>
       )}
-
-      {isAdmin && <PeopleSection />}
-    </main>
+    </>
   );
 }
