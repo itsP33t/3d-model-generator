@@ -1,18 +1,18 @@
 export const promptPresets = [
   {
-    name: "Toy car",
-    prompt: "A red toy car",
+    name: "Desk lamp",
+    prompt: "A brushed aluminium desk lamp with a matte black shade, soft studio lighting",
   },
   {
-    name: "Gold Donut",
-    prompt: "A golden donut",
+    name: "Ceramic vase",
+    prompt: "A hand-thrown ceramic vase with a crackled celadon glaze, neutral background",
   },
   {
-    name: "Egg",
-    prompt: "An egg",
+    name: "Armchair",
+    prompt: "A mid-century leather armchair, tan patina, walnut legs",
   },
   {
-    name: "Cat",
-    prompt: "A cat",
+    name: "Running shoe",
+    prompt: "A minimal running shoe in off-white knit with a translucent sole",
   },
 ];

@@ -5,7 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { GenerationStatus } from "@/components/generation-status";
 import { ModelResult } from "@/components/model-result";
-import { PromptForm } from "@/components/prompt-form";
+import { BriefPanel } from "@/components/panels/brief-panel";
 import { RenderPreview } from "@/components/render-preview";
 import { generateModelAction } from "@/app/actions/generate-model";
 import { generateRenderAction } from "@/app/actions/generate-render";
@@ -126,7 +126,7 @@ export default function Page() {
 
   return (
     <AppShell phase={state.phase} hasRender={state.renderDataUri !== null}>
-      {(state.phase === "idle" || state.phase === "rendering") && <PromptForm prompt={state.prompt} feedbackText={state.feedbackText} showFeedback={state.showFeedback} isLoading={state.phase === "rendering"} inputMode={state.inputMode} onPromptChange={(prompt) => dispatch({ type: "SET_PROMPT", payload: { prompt } })} onFeedbackChange={(feedbackText) => dispatch({ type: "SET_FEEDBACK", payload: { feedbackText } })} onSubmit={handleGenerateRender} onInputModeChange={(inputMode) => dispatch({ type: "SET_INPUT_MODE", payload: { inputMode } })} onImageUpload={handleImageUpload} />}
+      {(state.phase === "idle" || state.phase === "rendering") && <BriefPanel prompt={state.prompt} feedbackText={state.feedbackText} showFeedback={state.showFeedback} isLoading={state.phase === "rendering"} inputMode={state.inputMode} onPromptChange={(prompt) => dispatch({ type: "SET_PROMPT", payload: { prompt } })} onFeedbackChange={(feedbackText) => dispatch({ type: "SET_FEEDBACK", payload: { feedbackText } })} onSubmit={handleGenerateRender} onInputModeChange={(inputMode) => dispatch({ type: "SET_INPUT_MODE", payload: { inputMode } })} onImageUpload={handleImageUpload} />}
 
       {state.phase === "review" && state.renderDataUri && <RenderPreview renderDataUri={state.renderDataUri} title={reviewTitle} onAccept={handleAcceptRender} onDeny={handleDenyRender} onDownload={handleDownloadRender} />}
 
