@@ -2,8 +2,8 @@
 
 import { useReducer } from "react";
 import { AppShell } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
-import { ModelResult } from "@/components/model-result";
+import { ModelPanel } from "@/components/panels/model-panel";
+import { ErrorPanel } from "@/components/panels/error-panel";
 import { BriefPanel } from "@/components/panels/brief-panel";
 import { BuildPanel } from "@/components/panels/build-panel";
 import { ReviewPanel } from "@/components/panels/review-panel";
@@ -130,23 +130,9 @@ export default function Page() {
 
       {state.phase === "modeling" && <BuildPanel />}
 
-      {state.phase === "complete" && state.modelUrl && state.renderDataUri && <ModelResult modelUrl={state.modelUrl} renderDataUri={state.renderDataUri} onReset={() => dispatch({ type: "RESET" })} />}
+      {state.phase === "complete" && state.modelUrl && state.renderDataUri && <ModelPanel modelUrl={state.modelUrl} renderDataUri={state.renderDataUri} onReset={() => dispatch({ type: "RESET" })} />}
 
-      {state.phase === "error" && (
-        <div className="flex flex-col items-start gap-4">
-          <p className="text-paper-2 text-body">{state.errorMessage}</p>
-          <div className="flex gap-2">
-            {state.renderDataUri && (
-              <Button variant="outline" onClick={() => dispatch({ type: "RETURN_TO_REVIEW" })}>
-                Back to review
-              </Button>
-            )}
-            <Button variant="outline" onClick={() => dispatch({ type: "RESET" })}>
-              Start again
-            </Button>
-          </div>
-        </div>
-      )}
+      {state.phase === "error" && <ErrorPanel message={state.errorMessage} canReturnToReview={state.renderDataUri !== null} onReturnToReview={() => dispatch({ type: "RETURN_TO_REVIEW" })} onReset={() => dispatch({ type: "RESET" })} />}
     </AppShell>
   );
 }

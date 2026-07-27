@@ -20,8 +20,8 @@ export function ModelViewer({ src, alt = '3D model', className }: ModelViewerPro
 
   if (!mounted) {
     return (
-      <div className={`flex items-center justify-center bg-muted rounded-md ${className ?? ''}`}>
-        <span className="text-sm text-muted-foreground">Loading viewer…</span>
+      <div className={`flex items-center justify-center bg-ink-4 rounded-md ${className ?? ''}`}>
+        <span className="font-mono text-label text-paper-3 uppercase">Loading viewer</span>
       </div>
     )
   }
