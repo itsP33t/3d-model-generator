@@ -80,7 +80,9 @@ pair: [
 
 The outline subset was checked against the existing three: it is not `frame`'s corner set (those sit at the extremes, `pair`'s are inset by one cell) and not a subset of `gem`'s outline (which has no pixels on row 4). `pair` spans rows 4–12 rather than the full 0–16, so it renders visibly shorter than `diamond` beside it in the nav — intended, since it reads as a pair rather than as an object.
 
-`DiamondGlyph` widens to `"diamond" | "frame" | "gem" | "pair"`. Nothing else in the file changes; `CHASE_SECONDS` normalisation already handles any pixel count.
+`DiamondGlyph` widens to `"diamond" | "frame" | "gem" | "pair"`. The `Diamond` component itself is unchanged; its `CHASE_SECONDS` normalisation already handles any pixel count.
+
+The `Pixel` type, `DiamondGlyph` and the `GLYPHS` table move to `lib/glyphs.ts`, with `components/diamond.tsx` importing them and re-exporting `DiamondGlyph` so existing import sites are untouched. The reason is the test runner: `vitest.config.ts` is `environment: "node"` and every existing suite imports from `lib/`, so pulling a `.tsx` file into that run would drag the JSX transform in to reach what is pure data.
 
 **`components/step-rail.tsx`** — keeps `STEPS`, `stepStates()`, and `STATE_STYLE` exactly as they are. Only its return statement changes: the `<ol>` becomes `RailFrame`'s children and `<LeaveGuard>` fills the `back` slot. It gains a `phase` pass-through to `LeaveGuard` (it already receives `phase`).
 
@@ -177,9 +179,19 @@ No new keyframes are required, so `globals.css` is unchanged.
 
 ## Testing
 
-The project has no test runner. Verification is:
+`vitest` runs `environment: "node"` over `tests/**/*.test.ts` — pure logic only, no jsdom and no component rendering. So the decision rules this redesign introduces are extracted into `lib/nav.ts` and unit-tested there, rather than being written inline in JSX where they would be untestable:
+
+```ts
+isNavActive(pathname: string, href: string): boolean
+needsLeaveConfirm(phase: GeneratorPhase): boolean
+```
+
+`lib/glyphs.ts` exports `GLYPHS` so a test can assert the invariant the pixel table documents in prose — that no two glyphs share a silhouette, in either the solid or the sparse set, and that no outline is a subset of another. That rule is the reason `pair` exists; it should not rely on review to stay true.
+
+Everything else is layout, verified by:
 
 - `npx tsc --noEmit` — clean.
+- `npm run test` — all suites green, including the new `tests/nav.test.ts` and `tests/glyphs.test.ts`.
 - `npm run check:design` — passes. Note the `to-` / `from-` / `via-` gradient-stop rule when naming classes.
 - `npm run lint` — clean.
 - `npm run build` is **not** a gate: it carries 2142 pre-existing Turbopack errors inside Next internals, unrelated to this code.
