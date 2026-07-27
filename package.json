@@ -12,6 +12,7 @@
     "check:design": "node scripts/check-design-rules.mjs",
     "db:up": "docker compose up -d db",
     "db:migrate": "prisma migrate dev",
+    "seed:admin": "tsx --env-file=.env scripts/seed-admin.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
