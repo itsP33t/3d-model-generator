@@ -1,20 +1,34 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { Fragment_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const gambarino = localFont({
+  src: [{ path: "./fonts/Gambarino-Regular.woff2", weight: "400", style: "normal" }],
+  variable: "--font-gambarino",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const switzer = localFont({
+  src: [
+    { path: "./fonts/Switzer-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Switzer-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Switzer-Semibold.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-switzer",
+  display: "swap",
+});
+
+const fragmentMono = Fragment_Mono({
+  weight: "400",
   subsets: ["latin"],
+  variable: "--font-fragment-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "3D Model Generator",
-  description: "Generate 3D models from text prompts using AI",
+  title: "Peter Imagine",
+  description: "Turn a description into a 3D model you can hand to a creative team.",
 };
 
 export default function RootLayout({
@@ -24,7 +38,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>{children}</body>
+      <body className={`${gambarino.variable} ${switzer.variable} ${fragmentMono.variable} antialiased`}>{children}</body>
     </html>
   );
 }
