@@ -38,27 +38,20 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </button>
           </RenameDialog>
         }
-        action={
-          <Button size="sm" variant="outline" asChild>
-            <Link href={`/new?from=${project.id}`}>
-              <RefreshCw />
-              Re-generate
-            </Link>
-          </Button>
-        }
+        // action={
+        //   <Button size="sm" variant="outline" asChild>
+        //     <Link href={`/new?from=${project.id}`}>
+        //       <RefreshCw />
+        //       Re-generate
+        //     </Link>
+        //   </Button>
+        // }
       />
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_420px]">
         <div className="phase-enter flex flex-col gap-8">
           <NotesEditor projectId={project.id} initialNotes={project.notesMd} />
-          <SharePanel
-            projectId={project.id}
-            share={
-              project.share
-                ? { token: project.share.token, enabled: project.share.enabled, hasPassword: project.share.passwordHash !== null }
-                : null
-            }
-          />
+          <SharePanel projectId={project.id} share={project.share ? { token: project.share.token, enabled: project.share.enabled, hasPassword: project.share.passwordHash !== null } : null} />
         </div>
 
         <div className="phase-enter flex flex-col gap-8">
@@ -88,11 +81,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               </Button>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/api/assets/${project.renderAssetId}`}
-              alt={`Reference render for ${project.title}`}
-              className="w-full rounded-lg border border-line"
-            />
+            <img src={`/api/assets/${project.renderAssetId}`} alt={`Reference render for ${project.title}`} className="w-full rounded-lg border border-line" />
           </div>
         </div>
       </div>

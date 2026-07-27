@@ -21,7 +21,6 @@ export default async function LandingPage() {
           <Button size="lg" asChild>
             <Link href={signedIn ? "/dashboard" : "/login"}>Enter</Link>
           </Button>
-          <p className="font-mono text-label text-paper-3 uppercase">Text → image → 3D model</p>
         </div>
       </div>
     </main>
