@@ -1161,7 +1161,7 @@ function stepStates(phase: GeneratorPhase, hasRender: boolean): Record<StepId, S
 }
 
 const STATE_STYLE: Record<StepState, { variant: DiamondVariant; diamond: string; text: string }> = {
-  upcoming: { variant: "outline", diamond: "text-paper-4", text: "text-paper-4" },
+  upcoming: { variant: "outline", diamond: "text-paper-4", text: "text-paper-3" },
   current: { variant: "solid", diamond: "text-paper-1", text: "text-paper-1" },
   working: { variant: "spin", diamond: "text-paper-1", text: "text-paper-1" },
   done: { variant: "solid", diamond: "text-paper-3", text: "text-paper-3" },
@@ -1221,6 +1221,21 @@ const HEADINGS: Record<GeneratorPhase, { eyebrow: string; title: string }> = {
   error: { eyebrow: "ERROR", title: "That didn't work." },
 };
 
+/**
+ * Phases that share a stage identity must not remount the stage. `rendering`
+ * is the same stage as `idle` — the brief card must not tear down mid-submit,
+ * which would replay the entrance animation and recreate the beam already-active.
+ * Every other phase is its own stage, so the transition still animates.
+ */
+const STAGE_KEY: Record<GeneratorPhase, string> = {
+  idle: "brief",
+  rendering: "brief",
+  review: "review",
+  modeling: "modeling",
+  complete: "complete",
+  error: "error",
+};
+
 function AppShell({
   phase,
   hasRender,
@@ -1244,7 +1259,7 @@ function AppShell({
             <hr className="mt-8 border-line-subtle" />
           </header>
 
-          <div key={phase} className="phase-enter">
+          <div key={STAGE_KEY[phase]} className="phase-enter">
             {children}
           </div>
         </div>
@@ -1256,7 +1271,7 @@ function AppShell({
 export { AppShell };
 ```
 
-`key={phase}` on the inner div forces React to remount on every phase change, which re-triggers the `.phase-enter` animation. Without the key the animation only plays once.
+`key={STAGE_KEY[phase]}` on the inner div forces React to remount only when the *stage* changes, which re-triggers the `.phase-enter` animation. `idle` and `rendering` share the `"brief"` stage key, so pressing "Render this" does not tear down and rebuild the brief card mid-submit — that would replay the entrance animation and recreate the beam already-active, defeating its own fade-in. Every other phase maps to its own stage key, so those transitions still animate. (Do not key on `HEADINGS[phase].eyebrow` instead — `modeling` and `complete` share the eyebrow `"03 MODEL"`, which would suppress the animation on the one transition most worth animating: the finished model arriving.)
 
 - [ ] **Step 3: Rewire the JSX in `app/page.tsx`**
 
@@ -2018,7 +2033,7 @@ In `components/model-viewer/model-viewer.tsx`, replace lines 23–24:
 
 ```tsx
       <div className={`flex items-center justify-center bg-ink-4 rounded-md ${className ?? ''}`}>
-        <span className="font-mono text-label text-paper-3 uppercase">Loading viewer</span>
+        <span className="font-mono text-label text-paper-2 uppercase">Loading viewer</span>
 ```
 
 Nothing else in this file changes — the dynamic-import logic is untouched.
