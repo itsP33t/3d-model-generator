@@ -5,7 +5,7 @@ import { KeyRound, Ban, RotateCcw } from "lucide-react";
 import { setUserDisabledAction, resetUserPasswordAction } from "@/app/actions/users";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { TempPasswordReveal } from "@/components/dashboard/invite-dialog";
+import { TempPasswordReveal } from "@/components/people/invite-dialog";
 
 type PersonData = {
   id: string;
@@ -16,7 +16,7 @@ type PersonData = {
   mustChangePassword: boolean;
 };
 
-function PersonRow({ user }: { user: PersonData }) {
+function PersonRow({ user, index }: { user: PersonData; index: number }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetPassword, setResetPassword] = useState<string | null>(null);
@@ -40,7 +40,10 @@ function PersonRow({ user }: { user: PersonData }) {
   }
 
   return (
-    <li className="flex items-center gap-4 border-b border-line-subtle py-3">
+    <li
+      className="stagger-enter flex items-center gap-4 border-b border-line-subtle py-3"
+      style={{ "--stagger-delay": `${Math.min(index, 12) * 40}ms` } as React.CSSProperties}
+    >
       <div className="min-w-0 flex-1">
         <p className={`truncate text-body ${user.banned ? "text-paper-4" : "text-paper-1"}`}>
           {user.name} <span className="text-paper-2">· {user.email}</span>
