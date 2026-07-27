@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
+import { StageHeader } from "@/components/stage-header";
 import { ModelViewer } from "@/components/model-viewer/model-viewer";
 import { NotesEditor } from "@/components/markdown/notes-editor";
 import { SharePanel } from "@/components/share/share-panel";
 import { RenameDialog } from "@/components/dashboard/rename-dialog";
+
+function formatDate(d: Date): string {
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   await requireSession();
@@ -16,29 +21,25 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!project) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-6 py-10 md:px-12 md:py-16">
-      <header className="mb-10">
-        <Button size="sm" variant="ghost" asChild className="mb-6 -ml-2">
-          <Link href="/dashboard">
-            <ArrowLeft />
-            Dashboard
-          </Link>
-        </Button>
-        <div className="flex flex-wrap items-center gap-4">
+    <>
+      <StageHeader
+        eyebrow={formatDate(project.createdAt)}
+        title={
           <RenameDialog projectId={project.id} currentTitle={project.title}>
-            <button type="button" className="text-left" aria-label="Rename project">
-              <h1 className="font-display text-display-lg text-paper-1 hover:underline">{project.title}</h1>
+            <button type="button" className="text-left hover:underline" aria-label="Rename project">
+              {project.title}
             </button>
           </RenameDialog>
-          <Button size="sm" variant="outline" className="ml-auto" asChild>
+        }
+        action={
+          <Button size="sm" variant="outline" asChild>
             <Link href={`/new?from=${project.id}`}>
               <RefreshCw />
               Re-generate
             </Link>
           </Button>
-        </div>
-        <hr className="mt-8 border-line-subtle" />
-      </header>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_420px]">
         <div className="phase-enter flex flex-col gap-8">
@@ -55,13 +56,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
         <div className="phase-enter flex flex-col gap-8">
           <div>
-            <p className="mb-3 font-mono text-label text-paper-3 uppercase">Model</p>
-            <div className="aspect-square w-full overflow-hidden rounded-lg border-line bg-ink-4 shadow-stage border">
+            <p className="mb-3 font-mono text-label uppercase text-paper-3">Model</p>
+            <div className="aspect-square w-full overflow-hidden rounded-lg border border-line bg-ink-4 shadow-stage">
               <ModelViewer src={`/api/assets/${project.modelAssetId}`} alt={project.title} className="h-full w-full" />
             </div>
           </div>
           <div>
-            <p className="mb-3 font-mono text-label text-paper-3 uppercase">Reference image</p>
+            <p className="mb-3 font-mono text-label uppercase text-paper-3">Reference image</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/assets/${project.renderAssetId}`}
@@ -71,6 +72,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }
