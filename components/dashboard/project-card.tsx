@@ -27,7 +27,7 @@ function ProjectCard({ project, index }: { project: ProjectCardData; index: numb
 
   return (
     <div
-      className="stagger-enter group relative flex flex-col overflow-hidden rounded-lg border border-line bg-ink-1 shadow-card"
+      className="stagger-enter group relative flex flex-col overflow-hidden rounded-lg border border-line bg-ink-1 shadow-card transition-[transform,border-color] duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-1 hover:border-line-strong motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style={{ "--stagger-delay": `${Math.min(index, 12) * 40}ms` } as React.CSSProperties}
     >
       <Link href={`/projects/${project.id}`} className="block">
@@ -56,46 +56,48 @@ function ProjectCard({ project, index }: { project: ProjectCardData; index: numb
             )}
           </div>
         </div>
-        <RenameDialog projectId={project.id} currentTitle={project.title}>
-          <Button size="icon-sm" variant="ghost" aria-label="Rename">
-            <Pencil />
-          </Button>
-        </RenameDialog>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label={project.shareEnabled ? "Disable sharing" : "Enable sharing"}
-          onClick={() => void setShareEnabledAction(project.id, !project.shareEnabled)}
-        >
-          {project.shareEnabled ? <Link2Off /> : <Link2 />}
-        </Button>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button size="icon-sm" variant="ghost" aria-label="Delete">
-              <Trash2 />
+        <div className="flex items-center gap-2 transition-opacity duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+          <RenameDialog projectId={project.id} currentTitle={project.title}>
+            <Button size="icon-sm" variant="ghost" aria-label="Rename">
+              <Pencil />
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete “{project.title}”?</AlertDialogTitle>
-              <AlertDialogDescription>
-                The model, render and share link are gone for good.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                disabled={deleting}
-                onClick={async () => {
-                  setDeleting(true);
-                  await deleteProjectAction(project.id);
-                }}
-              >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          </RenameDialog>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={project.shareEnabled ? "Disable sharing" : "Enable sharing"}
+            onClick={() => void setShareEnabledAction(project.id, !project.shareEnabled)}
+          >
+            {project.shareEnabled ? <Link2Off /> : <Link2 />}
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="icon-sm" variant="ghost" aria-label="Delete">
+                <Trash2 />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete “{project.title}”?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  The model, render and share link are gone for good.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={deleting}
+                  onClick={async () => {
+                    setDeleting(true);
+                    await deleteProjectAction(project.id);
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
     </div>
   );
