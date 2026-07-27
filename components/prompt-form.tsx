@@ -145,7 +145,7 @@ export function PromptForm({ prompt, feedbackText, showFeedback, isLoading, inpu
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
               >
-                <div className="bg-muted p-3 rounded-full">
+                <div className="bg-ink-2 p-3 rounded-sm">
                   <ImageIcon className="w-6 h-6 text-muted-foreground" />
                 </div>
                 <div className="text-center">
