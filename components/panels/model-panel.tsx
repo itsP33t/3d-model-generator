@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Download, RotateCcw } from "lucide-react";
 import { Beam } from "@/components/beam";
 import { Button } from "@/components/ui/button";
+import { Diamond } from "@/components/diamond";
 import { ModelViewer } from "@/components/model-viewer/model-viewer";
 
 /** Matches Beam's flash duration of 2s. */
@@ -12,10 +14,16 @@ const FLASH_MS = 2000;
 function ModelPanel({
   modelUrl,
   renderDataUri,
+  saveState,
+  projectId,
+  onRetrySave,
   onReset,
 }: {
   modelUrl: string;
   renderDataUri: string;
+  saveState: "idle" | "saving" | "saved" | "save_error";
+  projectId: string | null;
+  onRetrySave: () => void;
   onReset: () => void;
 }) {
   const [beamActive, setBeamActive] = useState(true);
@@ -53,6 +61,30 @@ function ModelPanel({
           <Button size="icon-lg" variant="ghost" className="ml-auto" onClick={onReset} aria-label="New brief">
             <RotateCcw />
           </Button>
+        </div>
+        <div className="flex items-center gap-3 border-t border-line-subtle pt-4">
+          {saveState === "saving" && (
+            <>
+              <Diamond variant="spin" className="size-4 text-paper-1" />
+              <p className="font-mono text-label text-paper-3 uppercase">Saving project</p>
+            </>
+          )}
+          {saveState === "saved" && projectId && (
+            <>
+              <p className="font-mono text-label text-paper-3 uppercase">Saved</p>
+              <Button size="sm" variant="outline" asChild className="ml-auto">
+                <Link href={`/projects/${projectId}`}>Open project</Link>
+              </Button>
+            </>
+          )}
+          {saveState === "save_error" && (
+            <>
+              <p className="text-body-sm text-destructive">Saving failed. The model is still here.</p>
+              <Button size="sm" variant="outline" className="ml-auto" onClick={onRetrySave}>
+                Retry save
+              </Button>
+            </>
+          )}
         </div>
         <p className="font-mono text-label text-paper-3 uppercase">Send the .glb to your team</p>
       </div>

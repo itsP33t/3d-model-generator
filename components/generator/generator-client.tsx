@@ -9,6 +9,7 @@ import { BuildPanel } from "@/components/panels/build-panel";
 import { ReviewPanel } from "@/components/panels/review-panel";
 import { generateModelAction } from "@/app/actions/generate-model";
 import { generateRenderAction } from "@/app/actions/generate-render";
+import { saveProjectAction } from "@/app/actions/save-project";
 import type { GeneratorAction, GeneratorState } from "@/types/generator";
 
 const initialState: GeneratorState = {
@@ -114,11 +115,28 @@ function GeneratorClient({
     dispatch({ type: "RENDER_SUCCESS", payload: { base64, mimeType } });
   }
 
+  async function handleSaveProject(modelUrl: string) {
+    dispatch({ type: "SAVE_START" });
+    const result = await saveProjectAction({
+      prompt: state.prompt,
+      renderBase64: state.renderBase64!,
+      renderMimeType: state.renderMimeType!,
+      modelUrl,
+      updateProjectId,
+    });
+    if (result.ok) {
+      dispatch({ type: "SAVE_SUCCESS", payload: { projectId: result.projectId } });
+    } else {
+      dispatch({ type: "SAVE_FAILURE" });
+    }
+  }
+
   async function handleGenerateModel() {
     dispatch({ type: "START_MODEL" });
     try {
       const { url } = await generateModelAction(state.renderDataUri!);
       dispatch({ type: "MODEL_SUCCESS", payload: { url } });
+      void handleSaveProject(url);
     } catch (err) {
       dispatch({ type: "MODEL_FAILURE", payload: { message: String(err) } });
     }
@@ -149,7 +167,16 @@ function GeneratorClient({
 
       {state.phase === "modeling" && <BuildPanel />}
 
-      {state.phase === "complete" && state.modelUrl && state.renderDataUri && <ModelPanel modelUrl={state.modelUrl} renderDataUri={state.renderDataUri} onReset={() => dispatch({ type: "RESET" })} />}
+      {state.phase === "complete" && state.modelUrl && state.renderDataUri && (
+        <ModelPanel
+          modelUrl={state.modelUrl}
+          renderDataUri={state.renderDataUri}
+          saveState={state.saveState}
+          projectId={state.projectId}
+          onRetrySave={() => void handleSaveProject(state.modelUrl!)}
+          onReset={() => dispatch({ type: "RESET" })}
+        />
+      )}
 
       {state.phase === "error" && <ErrorPanel message={state.errorMessage} canReturnToReview={state.renderDataUri !== null} onReturnToReview={() => dispatch({ type: "RETURN_TO_REVIEW" })} onReset={() => dispatch({ type: "RESET" })} />}
     </AppShell>
