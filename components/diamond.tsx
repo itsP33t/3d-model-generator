@@ -1,22 +1,69 @@
 type DiamondVariant = "spin" | "solid" | "outline";
+type DiamondGlyph = "diamond" | "frame" | "gem";
 
-/** x, y of each 4×4 pixel on the 20×20 grid, clockwise from top. */
-const PIXELS = [
-  { x: 8, y: 0, cardinal: true }, // top
-  { x: 12, y: 4, cardinal: false }, // top right
-  { x: 16, y: 8, cardinal: true }, // right
-  { x: 12, y: 12, cardinal: false }, // bottom right
-  { x: 8, y: 16, cardinal: true }, // bottom
-  { x: 4, y: 12, cardinal: false }, // bottom left
-  { x: 0, y: 8, cardinal: true }, // left
-  { x: 4, y: 4, cardinal: false }, // top left
-];
+/**
+ * A 4×4 pixel on the 20×20 grid. `sparse` marks the pixels the `outline`
+ * state keeps, so an upcoming step is legible by shape alone rather than
+ * by telling two greys apart.
+ */
+type Pixel = { x: number; y: number; sparse: boolean };
+
+/**
+ * Three glyphs, one pixel language, reading as a progression:
+ * a hollow idea, then something framed and judged, then a solid object.
+ * Each step of the rail owns one, so no two steps ever share a silhouette.
+ */
+const GLYPHS: Record<DiamondGlyph, Pixel[]> = {
+  // 01 BRIEF — a hollow ring, clockwise from top. Also the wordmark and spinner.
+  diamond: [
+    { x: 8, y: 0, sparse: true },
+    { x: 12, y: 4, sparse: false },
+    { x: 16, y: 8, sparse: true },
+    { x: 12, y: 12, sparse: false },
+    { x: 8, y: 16, sparse: true },
+    { x: 4, y: 12, sparse: false },
+    { x: 0, y: 8, sparse: true },
+    { x: 4, y: 4, sparse: false },
+  ],
+  // 02 REVIEW — crop marks around a focus point.
+  frame: [
+    { x: 0, y: 0, sparse: true },
+    { x: 16, y: 0, sparse: true },
+    { x: 8, y: 8, sparse: false },
+    { x: 16, y: 16, sparse: true },
+    { x: 0, y: 16, sparse: true },
+  ],
+  // 03 MODEL — a filled volume. The object finally exists.
+  gem: [
+    { x: 8, y: 0, sparse: true },
+    { x: 4, y: 4, sparse: false },
+    { x: 8, y: 4, sparse: false },
+    { x: 12, y: 4, sparse: false },
+    { x: 0, y: 8, sparse: true },
+    { x: 4, y: 8, sparse: false },
+    { x: 8, y: 8, sparse: true },
+    { x: 12, y: 8, sparse: false },
+    { x: 16, y: 8, sparse: true },
+    { x: 4, y: 12, sparse: false },
+    { x: 8, y: 12, sparse: false },
+    { x: 12, y: 12, sparse: false },
+    { x: 8, y: 16, sparse: true },
+  ],
+};
+
+/** One full chase cycle, in seconds. Matches the CSS animation duration. */
+const CHASE_SECONDS = 0.8;
 
 function Diamond({
   variant = "spin",
+  glyph = "diamond",
   ...props
-}: React.ComponentProps<"svg"> & { variant?: DiamondVariant }) {
-  const pixels = variant === "outline" ? PIXELS.filter((p) => p.cardinal) : PIXELS;
+}: React.ComponentProps<"svg"> & {
+  variant?: DiamondVariant;
+  glyph?: DiamondGlyph;
+}) {
+  const all = GLYPHS[glyph];
+  const pixels = variant === "outline" ? all.filter((pixel) => pixel.sparse) : all;
   const isSpinning = variant === "spin";
 
   return (
@@ -41,7 +88,7 @@ function Diamond({
               50% { opacity: 1; }
             }
             .diamond-pixel {
-              animation: diamond-chase 0.8s ease-in-out infinite;
+              animation: diamond-chase ${CHASE_SECONDS}s ease-in-out infinite;
             }
             @media (prefers-reduced-motion: reduce) {
               .diamond-pixel {
@@ -56,7 +103,13 @@ function Diamond({
         <rect
           key={`${pixel.x}-${pixel.y}`}
           className={isSpinning ? "diamond-pixel" : undefined}
-          style={isSpinning ? { animationDelay: `${index * 0.1}s` } : undefined}
+          // Normalised by pixel count so every glyph completes one cycle in
+          // CHASE_SECONDS, however many pixels it has.
+          style={
+            isSpinning
+              ? { animationDelay: `${((index / pixels.length) * CHASE_SECONDS).toFixed(3)}s` }
+              : undefined
+          }
           x={pixel.x}
           y={pixel.y}
           width="4"
@@ -68,4 +121,4 @@ function Diamond({
 }
 
 export { Diamond };
-export type { DiamondVariant };
+export type { DiamondVariant, DiamondGlyph };

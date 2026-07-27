@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { Diamond, type DiamondVariant } from "@/components/diamond";
+import { Diamond, type DiamondGlyph, type DiamondVariant } from "@/components/diamond";
 import type { GeneratorPhase } from "@/types/generator";
 
-const STEPS = [
-  { id: "brief", label: "01 BRIEF" },
-  { id: "review", label: "02 REVIEW" },
-  { id: "model", label: "03 MODEL" },
-] as const;
+/**
+ * Each step owns a distinct glyph. Without this they collide: the diamond
+ * encodes *state*, so two upcoming steps rendered an identical silhouette.
+ */
+const STEPS: { id: "brief" | "review" | "model"; label: string; glyph: DiamondGlyph }[] = [
+  { id: "brief", label: "01 BRIEF", glyph: "diamond" },
+  { id: "review", label: "02 REVIEW", glyph: "frame" },
+  { id: "model", label: "03 MODEL", glyph: "gem" },
+];
 
 type StepId = (typeof STEPS)[number]["id"];
 type StepState = "upcoming" | "current" | "working" | "done" | "error";
@@ -73,7 +77,7 @@ function StepRail({ phase, hasRender }: { phase: GeneratorPhase; hasRender: bool
           const style = STATE_STYLE[states[step.id]];
           return (
             <li key={step.id} className="flex items-center gap-2.5">
-              <Diamond variant={style.variant} className={`size-3 shrink-0 ${style.diamond}`} />
+              <Diamond variant={style.variant} glyph={step.glyph} className={`size-3 shrink-0 ${style.diamond}`} />
               <span className={`font-mono text-label uppercase ${style.text}`}>{step.label}</span>
             </li>
           );
