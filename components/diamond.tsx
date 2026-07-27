@@ -1,55 +1,6 @@
+import { GLYPHS, type DiamondGlyph } from "@/lib/glyphs";
+
 type DiamondVariant = "spin" | "solid" | "outline";
-type DiamondGlyph = "diamond" | "frame" | "gem";
-
-/**
- * A 4×4 pixel on the 20×20 grid. `sparse` marks the pixels the `outline`
- * state keeps, so an upcoming step is legible by shape alone rather than
- * by telling two greys apart.
- */
-type Pixel = { x: number; y: number; sparse: boolean };
-
-/**
- * Three glyphs, one pixel language, reading as a progression:
- * a hollow idea, then something framed and judged, then a solid object.
- * Each step of the rail owns one, so no two steps ever share a silhouette.
- */
-const GLYPHS: Record<DiamondGlyph, Pixel[]> = {
-  // 01 BRIEF — a hollow ring, clockwise from top. Also the wordmark and spinner.
-  diamond: [
-    { x: 8, y: 0, sparse: true },
-    { x: 12, y: 4, sparse: false },
-    { x: 16, y: 8, sparse: true },
-    { x: 12, y: 12, sparse: false },
-    { x: 8, y: 16, sparse: true },
-    { x: 4, y: 12, sparse: false },
-    { x: 0, y: 8, sparse: true },
-    { x: 4, y: 4, sparse: false },
-  ],
-  // 02 REVIEW — crop marks around a focus point.
-  frame: [
-    { x: 0, y: 0, sparse: true },
-    { x: 16, y: 0, sparse: true },
-    { x: 8, y: 8, sparse: false },
-    { x: 16, y: 16, sparse: true },
-    { x: 0, y: 16, sparse: true },
-  ],
-  // 03 MODEL — a filled volume. The object finally exists.
-  gem: [
-    { x: 8, y: 0, sparse: true },
-    { x: 4, y: 4, sparse: false },
-    { x: 8, y: 4, sparse: false },
-    { x: 12, y: 4, sparse: false },
-    { x: 0, y: 8, sparse: true },
-    { x: 4, y: 8, sparse: false },
-    { x: 8, y: 8, sparse: true },
-    { x: 12, y: 8, sparse: false },
-    { x: 16, y: 8, sparse: true },
-    { x: 4, y: 12, sparse: false },
-    { x: 8, y: 12, sparse: false },
-    { x: 12, y: 12, sparse: false },
-    { x: 8, y: 16, sparse: true },
-  ],
-};
 
 /** One full chase cycle, in seconds. Matches the CSS animation duration. */
 const CHASE_SECONDS = 0.8;
